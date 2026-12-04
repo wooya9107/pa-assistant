@@ -779,45 +779,6 @@
 </style>
 </head>
 <body>
-<div id="webAuthOverlay" style="position:fixed;inset:0;z-index:999999;background:#0F2A44;display:flex;align-items:center;justify-content:center;padding:20px;font-family:-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Malgun Gothic','Noto Sans KR',sans-serif;">
-  <div style="background:#FFFFFF;border-radius:16px;padding:28px 24px;width:100%;max-width:340px;box-shadow:0 20px 40px rgba(0,0,0,0.35);text-align:center;">
-    <div style="font-size:28px;margin-bottom:8px;">🔒</div>
-    <h2 style="margin:0 0 6px 0;font-size:18px;font-weight:800;color:#0F2A44;">PA Assistant</h2>
-    <p style="margin:0 0 18px 0;font-size:13px;color:#64748B;">접속 비밀번호를 입력해 주세요.</p>
-    <input id="webAuthInput" type="password" inputmode="numeric" placeholder="비밀번호 입력" autocomplete="off"
-      style="width:100%;padding:12px 14px;font-size:16px;border:1.5px solid #D8E1EB;border-radius:10px;outline:none;text-align:center;letter-spacing:3px;margin-bottom:10px;box-sizing:border-box;">
-    <div id="webAuthErr" style="min-height:18px;font-size:12px;color:#DC2626;margin-bottom:10px;"></div>
-    <button id="webAuthBtn" type="button"
-      style="width:100%;padding:12px;font-size:15px;font-weight:700;color:#FFFFFF;background:#0D9488;border:none;border-radius:10px;cursor:pointer;">확인</button>
-  </div>
-</div>
-<script>
-(function(){
-  var overlay = document.getElementById("webAuthOverlay");
-  var input = document.getElementById("webAuthInput");
-  var err = document.getElementById("webAuthErr");
-  var btn = document.getElementById("webAuthBtn");
-  try {
-    if (sessionStorage.getItem("pa_web_unlocked") === "1") {
-      overlay.style.display = "none";
-      return;
-    }
-  } catch(e) {}
-  function check() {
-    if (input.value === "00700") {
-      try { sessionStorage.setItem("pa_web_unlocked", "1"); } catch(e) {}
-      overlay.style.display = "none";
-    } else {
-      err.textContent = "비밀번호가 올바르지 않습니다.";
-      input.value = "";
-      input.focus();
-    }
-  }
-  btn.addEventListener("click", check);
-  input.addEventListener("keydown", function(e){ if (e.key === "Enter") check(); });
-  setTimeout(function(){ input.focus(); }, 100);
-})();
-</script>
 <header>
   <div>
     <h1 style="display:inline-flex;align-items:baseline;gap:6px;white-space:nowrap;">PA Assistant <span id="hdrVerBadge" style="font-size:11px;font-weight:600;color:#99F6E4;opacity:0.92;letter-spacing:0;">ver 1.6</span></h1>
@@ -1966,6 +1927,10 @@
       <div class="field" style="margin-bottom:10px;">
         <label style="font-size:12px;font-weight:700;">비밀번호 (숫자 4자리 등)</label>
         <input type="password" id="mobCloudPin" placeholder="비밀번호 입력" autocomplete="off">
+        <label style="display:flex;align-items:center;gap:6px;margin-top:6px;font-size:12px;font-weight:600;color:var(--navy);cursor:pointer;">
+          <input type="checkbox" id="mobCloudRememberPin" checked style="width:15px;height:15px;accent-color:var(--navy);cursor:pointer;">
+          <span>비밀번호 기억하기 (다음부터 자동 입력)</span>
+        </label>
       </div>
       <div style="display:flex;gap:6px;">
         <button type="button" id="btnMobCloudSave" class="btn btn-primary btn-sm" style="flex:1.15;padding:10px 6px;">☁️ 모바일 클라우드 저장</button>
@@ -7078,6 +7043,7 @@ IV(Cotrim): ${Math.round(rLo).toLocaleString()}mg(${fmtAmp(rLo)}) ${freq}`);
       const codeMsg = document.getElementById('mobSyncCodeMsg');
       const cloudKeyEl = document.getElementById('mobCloudKey');
       const cloudPinEl = document.getElementById('mobCloudPin');
+      const cloudRememberPinEl = document.getElementById('mobCloudRememberPin');
       const cloudStatus = document.getElementById('mobCloudStatus');
       const cloudInfoBtn = document.getElementById('btnMobCloudInfoToggle');
       const cloudInfoBox = document.getElementById('mobCloudInfoBox');
@@ -7095,7 +7061,39 @@ IV(Cotrim): ${Math.round(rLo).toLocaleString()}mg(${fmtAmp(rLo)}) ${freq}`);
       try {
         const savedKey = localStorage.getItem('assistant_cloud_key');
         if (savedKey && cloudKeyEl) cloudKeyEl.value = savedKey;
+        const rememberPref = localStorage.getItem('assistant_cloud_remember_pin');
+        const shouldRemember = rememberPref !== '0';
+        if (cloudRememberPinEl) cloudRememberPinEl.checked = shouldRemember;
+        if (shouldRemember) {
+          const savedPin = localStorage.getItem('assistant_cloud_pin');
+          if (savedPin && cloudPinEl) cloudPinEl.value = savedPin;
+        }
       } catch(e) {}
+
+      if (cloudRememberPinEl) {
+        cloudRememberPinEl.addEventListener('change', () => {
+          try {
+            if (cloudRememberPinEl.checked) {
+              localStorage.setItem('assistant_cloud_remember_pin', '1');
+            } else {
+              localStorage.setItem('assistant_cloud_remember_pin', '0');
+              localStorage.removeItem('assistant_cloud_pin');
+            }
+          } catch(e) {}
+        });
+      }
+
+      function persistCloudPinIfChecked(pin) {
+        try {
+          if (!cloudRememberPinEl || cloudRememberPinEl.checked) {
+            localStorage.setItem('assistant_cloud_remember_pin', '1');
+            localStorage.setItem('assistant_cloud_pin', pin);
+          } else {
+            localStorage.setItem('assistant_cloud_remember_pin', '0');
+            localStorage.removeItem('assistant_cloud_pin');
+          }
+        } catch(e) {}
+      }
 
       function getSyncBridge() { return window.__assistantSyncBridge || null; }
       function applySyncImportedJson(txt, opts) {
@@ -7384,6 +7382,7 @@ IV(Cotrim): ${Math.round(rLo).toLocaleString()}mg(${fmtAmp(rLo)}) ${freq}`);
           });
           const data = await resp.json();
           if (data && data.ok) {
+            persistCloudPinIfChecked(pin);
             cloudStatus.style.color = '#0F766E';
             cloudStatus.textContent = '✅ 모바일 전용 클라우드 저장 완료! (즐겨찾기·상용구·전화번호부·메뉴 포함 · ' + (data.updatedAt || '') + ')';
             showToast('모바일 전용 클라우드에 저장되었습니다!');
@@ -7423,6 +7422,7 @@ IV(Cotrim): ${Math.round(rLo).toLocaleString()}mg(${fmtAmp(rLo)}) ${freq}`);
           }
 
           if (data && data.ok) {
+            persistCloudPinIfChecked(pin);
             const pbRes = data.phonebookJson ? applySyncImportedJson(data.phonebookJson, { silent: true, isCloudProfile: true }) : null;
             const snRes = data.snippetsJson ? applySyncImportedJson(data.snippetsJson, { silent: true, isCloudProfile: true }) : null;
             cloudStatus.style.color = '#0F766E';
