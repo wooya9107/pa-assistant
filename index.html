@@ -10528,5 +10528,14 @@ IV(Cotrim): ${Math.round(rLo).toLocaleString()}mg(${fmtAmp(rLo)}) ${freq}`);
 })();
 </script>
 
+<script>
+  (function () {
+    try {
+      if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.protocol === 'http:')) {
+        window.addEventListener('load', function () { navigator.serviceWorker.register('./sw.js', { scope: './' }).catch(function () {}); });
+      }
+    } catch (e) {}
+  })();
+</script>
 </body>
 </html>
