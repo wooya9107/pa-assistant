@@ -2137,10 +2137,15 @@ table { max-width: 100%; }
 <script>
 (function(){
   try {
+    var sp = document.getElementById('appSplash');
+    var isStandalone = (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone === true;
+    if (isStandalone) {
+      if (sp) sp.style.display = 'none';
+      return;
+    }
     var ico = document.querySelector('link[rel="icon"]');
     var img = document.getElementById('appSplashIcon');
     if (ico && img) img.src = ico.getAttribute('href');
-    var sp = document.getElementById('appSplash');
     var hideSplash = function() {
       if (!sp || sp.dataset.done) return;
       sp.dataset.done = '1';
