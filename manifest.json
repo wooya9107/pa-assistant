@@ -1,0 +1,25 @@
+{
+  "id": "./",
+  "name": "PA Assistant",
+  "short_name": "PA Assistant",
+  "description": "임상지원팀 임상 계산기·전화번호부·상용구",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#1E293B",
+  "theme_color": "#1E293B",
+  "icons": [
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
