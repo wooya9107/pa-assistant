@@ -2187,7 +2187,7 @@ html[data-theme="dark"] .calc-modal-tab.active {
 </script>
 <header>
   <div>
-    <h1 style="display:inline-flex;align-items:baseline;gap:6px;white-space:nowrap;">PA Assistant <span id="hdrVerBadge" style="font-size:11px;font-weight:600;color:var(--t-chrome-muted);opacity:0.92;letter-spacing:0;">ver 1.7</span></h1>
+    <h1 style="display:inline-flex;align-items:baseline;gap:6px;white-space:nowrap;">PA Assistant <span id="hdrVerBadge" style="font-size:11px;font-weight:600;color:var(--t-chrome-muted);opacity:0.92;letter-spacing:0;">ver 1.8</span></h1>
     <div class="sub">임상지원팀</div>
   </div>
   <div class="hdr-actions">
@@ -2268,7 +2268,7 @@ html[data-theme="dark"] .calc-modal-tab.active {
       <div id="enWtBasisNote" style="display:none;font-size:11.2px;font-weight:800;color:var(--t-accent-text);margin-bottom:6px;"></div>
       <div id="enWtCalcBox" style="display:none;background:var(--t-primary-soft);border:1px solid var(--t-border);border-radius:8px;padding:8px;margin-bottom:8px;">
         <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:6px;">
-          <span style="font-size:11.5px;font-weight:800;color:var(--navy);">⚖ 보정체중(AdjBW) · 이상체중(IBW) 계산기</span>
+          <span style="font-size:11.5px;font-weight:800;color:var(--navy);">⚖ NST 보정체중(AdjBW) · 이상체중(IBW) 계산기</span>
           <button type="button" id="btnOpenPibwGuide" class="sd-tag-btn" style="flex-shrink:0;white-space:nowrap;"><svg class="lucide-ico" xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg> PIBW 설명</button>
         </div>
         <div style="display:flex;gap:5px;align-items:flex-end;margin-bottom:6px;">
@@ -3125,13 +3125,14 @@ html[data-theme="dark"] .calc-modal-tab.active {
           </p>
         </div>
         <div class="sd-sec">
-          <h4>📐 2. 계산식 (Devine 공식)</h4>
+          <h4>📐 2. 계산식 (병원 NST · BMI 기준)</h4>
           <p>
             • <b>이상체중 (IBW)</b><br>
-            &nbsp;&nbsp;- 남성: <code>50.0 + 0.91 × (신장 cm − 152.4)</code><br>
-            &nbsp;&nbsp;- 여성: <code>45.5 + 0.91 × (신장 cm − 152.4)</code><br>
-            • <b>보정체중 (AdjBW)</b><br>
-            &nbsp;&nbsp;- <code>IBW + 0.4 × (ABW − IBW)</code>
+            &nbsp;&nbsp;- 남성: <code>신장(m)² × 22</code><br>
+            &nbsp;&nbsp;- 여성: <code>신장(m)² × 21</code><br>
+            • <b>보정체중 (AdjBW, 초과체중 25% 반영)</b><br>
+            &nbsp;&nbsp;- <code>IBW + 0.25 × (ABW − IBW)</code><br>
+            <span style="color:var(--muted);font-size:11px;">※ 항생제·IV 약물(Devine · 0.4)과 목적이 달라 경장영양은 NST 기준을 별도 적용합니다.</span>
           </p>
         </div>
       </div>
@@ -3337,7 +3338,7 @@ html[data-theme="dark"] .calc-modal-tab.active {
     <div class="card">
       <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:8px;">
         <div class="card-title" style="margin:0;">🔄 버전 확인 및 수동 업데이트</div>
-        <span id="adminCurVerBadge" style="font-size:11.5px;font-weight:800;color:var(--t-accent-text);background:var(--t-primary-soft);border:1px solid var(--t-border-strong);border-radius:999px;padding:2px 8px;">현재 ver 1.7</span>
+        <span id="adminCurVerBadge" style="font-size:11.5px;font-weight:800;color:var(--t-accent-text);background:var(--t-primary-soft);border:1px solid var(--t-border-strong);border-radius:999px;padding:2px 8px;">현재 ver 1.8</span>
       </div>
       <div id="adminUpdStatus" style="font-size:12px;color:var(--text);background:var(--t-surface-2);border:1px solid var(--t-border);border-radius:8px;padding:9px 10px;line-height:1.5;white-space:pre-line;margin-bottom:9px;">자동 업데이트가 뜨지 않거나 실패할 경우 아래 [수동 업데이트]를 눌러 최신 버전을 바로 적용할 수 있습니다.</div>
       <div style="display:flex;gap:6px;">
@@ -3702,7 +3703,7 @@ html[data-theme="dark"] .calc-modal-tab.active {
 <div class="modal-backdrop" id="updModal">
   <div class="modal-card">
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
-      <strong style="color:var(--navy);font-size:15px;">🔄 PA Assistant 업데이트 (ver 1.7)</strong>
+      <strong style="color:var(--navy);font-size:15px;">🔄 PA Assistant 업데이트 (ver 1.8)</strong>
       <button type="button" class="btn btn-secondary btn-sm" id="btnCloseUpd">취소 (기존 유지)</button>
     </div>
     <div id="updStatus" style="font-size:12.8px;color:var(--text);background:var(--t-surface-2);border:1px solid var(--t-border);border-radius:8px;padding:10px;white-space:pre-line;line-height:1.5;">서버에서 최신 버전을 확인 중입니다...</div>
@@ -5520,14 +5521,15 @@ IV(Cotrim): ${Math.round(rLo).toLocaleString()}mg(${fmtAmp(rLo)}) ${freq}`);
         return;
       }
 
-      const rawIbw = (enSex === 'M' ? 50.0 : 45.5) + 0.91 * (ht - 152.4);
+      const htM = ht / 100.0;
+      const rawIbw = (enSex === 'M' ? 22.0 : 21.0) * htM * htM;
       const ibw = Math.max(25.0, rawIbw);
       enCalcIbw = ibw;
       ibwEl.textContent = `${ibw.toFixed(1)} kg`;
       setApplyState(btnIbw, true, '#0D9488');
 
       if (okAbw) {
-        const adj = (abw > ibw) ? (ibw + 0.4 * (abw - ibw)) : abw;
+        const adj = (abw > ibw) ? (ibw + 0.25 * (abw - ibw)) : abw;
         const pibw = (abw / ibw) * 100.0;
         enCalcAdj = adj;
         adjEl.textContent = `${adj.toFixed(1)} kg`;
@@ -10777,6 +10779,7 @@ IV(Cotrim): ${Math.round(rLo).toLocaleString()}mg(${fmtAmp(rLo)}) ${freq}`);
   }
 })();
 </script>
+
 
 <script>
   (function () {
