@@ -2187,7 +2187,7 @@ html[data-theme="dark"] .calc-modal-tab.active {
 </script>
 <header>
   <div>
-    <h1 style="display:inline-flex;align-items:baseline;gap:6px;white-space:nowrap;">PA Assistant <span id="hdrVerBadge" style="font-size:11px;font-weight:600;color:var(--t-chrome-muted);opacity:0.92;letter-spacing:0;">ver 1.8</span></h1>
+    <h1 style="display:inline-flex;align-items:baseline;gap:6px;white-space:nowrap;">PA Assistant <span id="hdrVerBadge" style="font-size:11px;font-weight:600;color:var(--t-chrome-muted);opacity:0.92;letter-spacing:0;"></span></h1>
     <div class="sub">임상지원팀</div>
   </div>
   <div class="hdr-actions">
@@ -2325,6 +2325,7 @@ html[data-theme="dark"] .calc-modal-tab.active {
         <button type="button" class="seg-btn" data-cc-sub="sub-fena">FeNa</button>
         <button type="button" class="seg-btn" data-cc-sub="sub-steroid">Steroid</button>
         <button type="button" class="seg-btn" data-cc-sub="sub-anticoag">항응고·DOAC</button>
+        <button type="button" class="seg-btn" data-cc-sub="sub-bodywt">체중·BMI</button>
         <button type="button" class="seg-btn" data-cc-sub="sub-pbw">PBW·Vent</button>
         <button type="button" class="seg-btn" data-cc-sub="sub-pfrox">P/F·ROX</button>
         <button type="button" class="seg-btn" data-cc-sub="sub-abga">ABGA·AG</button>
@@ -2588,6 +2589,62 @@ html[data-theme="dark"] .calc-modal-tab.active {
     </div>
 
     <!-- SUB 3-5: PBW · Vent 적정 Tidal Volume -->
+
+    <!-- SUB: 체중 · BMI (IBW · AdjBW · BMI · PIBW) -->
+    <div id="sub-bodywt" class="sub-panel">
+      <div class="card" style="padding:10px;margin-bottom:8px;">
+        <div class="card-title" style="font-size:13px;margin-bottom:6px;">이상체중(IBW) · 보정체중(AdjBW) · BMI 계산기</div>
+        <div class="seg-group" style="margin-bottom:6px;">
+          <button type="button" class="seg-btn active" data-bw-mode="drug">약물용 (Devine · 0.4)</button>
+          <button type="button" class="seg-btn" data-bw-mode="nst">영양용 (NST · 0.25)</button>
+        </div>
+        <div class="seg-group" style="margin-bottom:8px;">
+          <button type="button" class="seg-btn active" data-bw-sex="M">남성 (Male)</button>
+          <button type="button" class="seg-btn" data-bw-sex="F">여성 (Female)</button>
+        </div>
+        <div style="display:flex;gap:6px;align-items:flex-end;">
+          <div class="field" style="flex:1;min-width:0;">
+            <label style="font-size:12px;margin-bottom:2px;">신장 (cm)</label>
+            <input type="text" id="bwCalcHt" inputmode="decimal" value="" placeholder="예: 169" style="padding:7px 8px;font-size:15.5px;font-weight:700;">
+          </div>
+          <div class="field" style="flex:1;min-width:0;">
+            <label style="font-size:12px;margin-bottom:2px;">실제체중 ABW (kg)</label>
+            <input type="text" id="bwCalcAbw" inputmode="decimal" value="" placeholder="예: 70.2" style="padding:7px 8px;font-size:15.5px;font-weight:700;">
+          </div>
+        </div>
+        <div style="display:flex;gap:6px;margin-top:8px;">
+          <button type="button" class="btn btn-primary btn-sm" id="btnBwCalcCopy" style="flex:1.4;height:36px;">📋 결과 복사</button>
+          <button type="button" class="btn btn-secondary btn-sm" id="btnBwCalcClear" style="flex:0.8;height:36px;">초기화</button>
+        </div>
+        <div id="bwCalcFormulaHint" style="font-size:11px;color:var(--muted);margin-top:6px;line-height:1.4;">약물용(Devine): 남 50+0.91×(cm−152.4) / 여 45.5+0.91×(cm−152.4) · AdjBW = IBW + 0.4×(ABW−IBW)</div>
+      </div>
+
+      <div class="hero" id="bwCalcHero" style="padding:12px;">
+        <div class="badge" id="bwCalcBadge">약물용 · Devine (0.4)</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px;">
+          <div style="background:var(--t-surface);border:1px solid var(--t-border);border-radius:10px;padding:9px 8px;text-align:center;">
+            <div style="font-size:11px;font-weight:700;color:var(--muted);">이상체중 (IBW)</div>
+            <div id="bwCalcIbwVal" style="font-size:18px;font-weight:800;color:var(--navy);margin-top:2px;">- kg</div>
+          </div>
+          <div style="background:var(--t-primary-soft);border:1px solid var(--t-border);border-radius:10px;padding:9px 8px;text-align:center;">
+            <div style="font-size:11px;font-weight:700;color:var(--teal-dark);">보정체중 (AdjBW)</div>
+            <div id="bwCalcAdjVal" style="font-size:18px;font-weight:800;color:var(--teal-dark);margin-top:2px;">- kg</div>
+          </div>
+          <div style="background:var(--t-surface);border:1px solid var(--t-border);border-radius:10px;padding:9px 8px;text-align:center;">
+            <div style="font-size:11px;font-weight:700;color:var(--muted);">BMI (대한비만학회)</div>
+            <div id="bwCalcBmiVal" style="font-size:16px;font-weight:800;color:var(--navy);margin-top:2px;">-</div>
+            <div id="bwCalcBmiCat" style="font-size:11px;font-weight:700;color:var(--muted);margin-top:2px;">신장·체중 입력</div>
+          </div>
+          <div style="background:var(--t-surface);border:1px solid var(--t-border);border-radius:10px;padding:9px 8px;text-align:center;">
+            <div style="font-size:11px;font-weight:700;color:var(--muted);">PIBW (표준체중비)</div>
+            <div id="bwCalcPibwVal" style="font-size:16px;font-weight:800;color:var(--navy);margin-top:2px;">-</div>
+            <div id="bwCalcPibwNote" style="font-size:11px;font-weight:700;color:var(--muted);margin-top:2px;">ABW / IBW × 100</div>
+          </div>
+        </div>
+        <div id="bwCalcNote" style="font-size:11.5px;font-weight:600;color:var(--muted);margin-top:8px;line-height:1.45;text-align:center;">신장(120–230 cm)과 실제체중(kg)을 입력하면 자동 계산됩니다.</div>
+      </div>
+    </div>
+
     <div id="sub-pbw" class="sub-panel">
       <div class="card" style="padding:10px;margin-bottom:8px;">
         <div class="card-title" style="font-size:13px;margin-bottom:6px;">PBW (예측 체중) · 벤트 적정 Tidal Volume 계산기</div>
@@ -3338,7 +3395,7 @@ html[data-theme="dark"] .calc-modal-tab.active {
     <div class="card">
       <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:8px;">
         <div class="card-title" style="margin:0;">🔄 버전 확인 및 수동 업데이트</div>
-        <span id="adminCurVerBadge" style="font-size:11.5px;font-weight:800;color:var(--t-accent-text);background:var(--t-primary-soft);border:1px solid var(--t-border-strong);border-radius:999px;padding:2px 8px;">현재 ver 1.8</span>
+        <span id="adminCurVerBadge" style="font-size:11.5px;font-weight:800;color:var(--t-accent-text);background:var(--t-primary-soft);border:1px solid var(--t-border-strong);border-radius:999px;padding:2px 8px;"></span>
       </div>
       <div id="adminUpdStatus" style="font-size:12px;color:var(--text);background:var(--t-surface-2);border:1px solid var(--t-border);border-radius:8px;padding:9px 10px;line-height:1.5;white-space:pre-line;margin-bottom:9px;">자동 업데이트가 뜨지 않거나 실패할 경우 아래 [수동 업데이트]를 눌러 최신 버전을 바로 적용할 수 있습니다.</div>
       <div style="display:flex;gap:6px;">
@@ -3466,11 +3523,12 @@ html[data-theme="dark"] .calc-modal-tab.active {
 <div class="modal-backdrop" id="calcModal">
   <div class="modal-box" style="max-width:360px;max-height:88vh;overflow-y:auto;">
     <div style="background:var(--t-chrome-bg);padding:8px 10px;display:flex;justify-content:space-between;align-items:center;gap:6px;border-bottom:1px solid var(--t-border);">
-      <div style="display:flex;gap:4px;flex:1;min-width:0;">
-        <button type="button" class="calc-modal-tab active" data-cmodal-tab="basic" style="flex:0.85;">일반</button>
-        <button type="button" class="calc-modal-tab" data-cmodal-tab="renal" style="flex:0.9;">CrCl</button>
-        <button type="button" class="calc-modal-tab" data-cmodal-tab="pbw" style="flex:1.15;">PBW·Vent</button>
-        <button type="button" class="calc-modal-tab" data-cmodal-tab="gtt" style="flex:1.05;">수액 gtt</button>
+      <div style="display:flex;gap:3px;flex:1;min-width:0;">
+        <button type="button" class="calc-modal-tab active" data-cmodal-tab="basic" style="flex:0.8;padding:6px 2px;font-size:11.5px;white-space:nowrap;">일반</button>
+        <button type="button" class="calc-modal-tab" data-cmodal-tab="renal" style="flex:0.85;padding:6px 2px;font-size:11.5px;white-space:nowrap;">CrCl</button>
+        <button type="button" class="calc-modal-tab" data-cmodal-tab="bmi" style="flex:1.18;padding:6px 2px;font-size:11.5px;white-space:nowrap;">체중·BMI</button>
+        <button type="button" class="calc-modal-tab" data-cmodal-tab="pbw" style="flex:0.92;padding:6px 2px;font-size:11.5px;white-space:nowrap;">VENT</button>
+        <button type="button" class="calc-modal-tab" data-cmodal-tab="gtt" style="flex:0.8;padding:6px 2px;font-size:11.5px;white-space:nowrap;">gtt</button>
       </div>
       <button type="button" id="btnCloseCalc" style="border:none;background:transparent;color:var(--t-chrome-text);font-size:18px;cursor:pointer;padding:0 4px;flex-shrink:0;">✕</button>
     </div>
@@ -3533,6 +3591,47 @@ html[data-theme="dark"] .calc-modal-tab.active {
       </div>
       <div style="display:flex;gap:6px;">
         <button type="button" class="btn btn-secondary btn-sm" id="btnModRenalClear" style="flex:1;padding:7px 4px;font-size:12px;">초기화</button>
+      </div>
+    </div>
+    <div id="calcBmiPane" style="display:none;padding:12px;background:var(--t-surface);">
+      <div class="seg" style="margin-bottom:8px;">
+        <button type="button" class="seg-btn active" data-mod-bmi-mode="drug" style="flex:1;padding:6px 4px;font-size:11.5px;font-weight:800;white-space:nowrap;">약물용 (Devine·0.4)</button>
+        <button type="button" class="seg-btn" data-mod-bmi-mode="nst" style="flex:1;padding:6px 4px;font-size:11.5px;font-weight:800;white-space:nowrap;">영양용 (NST·0.25)</button>
+      </div>
+      <div style="display:flex;gap:6px;align-items:flex-end;margin-bottom:10px;">
+        <div class="field" style="flex:0.85;min-width:0;">
+          <label style="font-size:11px;margin-bottom:2px;">성별</label>
+          <div class="seg" style="height:34px;">
+            <button type="button" class="seg-btn active" data-mod-bmi-sex="M" style="flex:1;padding:0 2px;font-size:12px;">남</button>
+            <button type="button" class="seg-btn" data-mod-bmi-sex="F" style="flex:1;padding:0 2px;font-size:12px;">여</button>
+          </div>
+        </div>
+        <div class="field" style="flex:1;min-width:0;"><label style="font-size:11px;margin-bottom:2px;">신장 (cm)</label><input type="text" id="modBmiHt" inputmode="decimal" value="" placeholder="예: 170" style="height:34px;padding:0 4px;font-size:14px;font-weight:700;text-align:center;"></div>
+        <div class="field" style="flex:1;min-width:0;"><label style="font-size:11px;margin-bottom:2px;">실제체중 (kg)</label><input type="text" id="modBmiWt" inputmode="decimal" value="" placeholder="ABW" style="height:34px;padding:0 4px;font-size:14px;font-weight:700;text-align:center;"></div>
+      </div>
+      <div style="background:var(--t-primary-soft);border:1px solid var(--t-border-strong);border-radius:8px;padding:9px 10px;margin-bottom:8px;">
+        <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:4px;">
+          <span style="font-size:11.5px;font-weight:700;color:var(--t-muted);">이상체중 (IBW)</span>
+          <span id="modBmiIbwOut" style="font-size:17px;font-weight:800;color:var(--t-text);">- kg</span>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:4px;padding-bottom:5px;border-bottom:1px dashed var(--t-border);">
+          <span style="font-size:11.5px;font-weight:700;color:var(--t-muted);">보정체중 (AdjBW)</span>
+          <span id="modBmiAdjOut" style="font-size:17px;font-weight:800;color:var(--teal-dark);">- kg</span>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:3px;">
+          <span style="font-size:11.5px;font-weight:700;color:var(--t-muted);">BMI (대한비만학회)</span>
+          <span id="modBmiValOut" style="font-size:14.5px;font-weight:800;color:var(--t-text);">-</span>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:baseline;">
+          <span style="font-size:11.5px;font-weight:700;color:var(--t-muted);">PIBW (표준체중비)</span>
+          <span id="modBmiPibwOut" style="font-size:13.5px;font-weight:800;color:var(--t-text);">-</span>
+        </div>
+        <div id="modBmiNote" style="font-size:11px;color:var(--t-muted);margin-top:5px;line-height:1.35;word-break:keep-all;">신장(cm)을 입력하면 IBW가, 실제체중(kg)까지 입력하면 AdjBW·BMI·PIBW가 계산됩니다.</div>
+      </div>
+      <div style="display:flex;gap:6px;">
+        <button type="button" class="btn btn-primary btn-sm" id="btnModCopyBmi" style="flex:1.1;padding:7px 4px;font-size:12px;">결과 복사</button>
+        <button type="button" class="btn btn-secondary btn-sm" id="btnModBmiToBasic" style="flex:1;padding:7px 4px;font-size:12px;">계산기로</button>
+        <button type="button" class="btn btn-secondary btn-sm" id="btnModResetBmi" style="flex:0.8;padding:7px 4px;font-size:12px;">초기화</button>
       </div>
     </div>
     <div id="calcPbwPane" style="display:none;padding:12px;background:var(--t-surface);">
@@ -3703,7 +3802,7 @@ html[data-theme="dark"] .calc-modal-tab.active {
 <div class="modal-backdrop" id="updModal">
   <div class="modal-card">
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
-      <strong style="color:var(--navy);font-size:15px;">🔄 PA Assistant 업데이트 (ver 1.8)</strong>
+      <strong style="color:var(--navy);font-size:15px;">🔄 PA Assistant 업데이트</strong>
       <button type="button" class="btn btn-secondary btn-sm" id="btnCloseUpd">취소 (기존 유지)</button>
     </div>
     <div id="updStatus" style="font-size:12.8px;color:var(--text);background:var(--t-surface-2);border:1px solid var(--t-border);border-radius:8px;padding:10px;white-space:pre-line;line-height:1.5;">서버에서 최신 버전을 확인 중입니다...</div>
@@ -4071,6 +4170,7 @@ html[data-theme="dark"] .calc-modal-tab.active {
     { key: 'c-fena',     ico: '💧', label: 'FeNa',         desc: 'FeNa 계산기 단독 메뉴',                     group: 'calc',  tab: 'tab-clincalc', ccSub: 'sub-fena', fullLabel: 'FeNa', defaultOn: false },
     { key: 'c-steroid',  ico: '💊', label: 'Steroid',      desc: '스테로이드 용량 변환 단독 메뉴',            group: 'calc',  tab: 'tab-clincalc', ccSub: 'sub-steroid', fullLabel: 'Steroid 변환', defaultOn: false },
     { key: 'c-anticoag', ico: '🩸', label: '항응고·DOAC',  desc: '항응고제 · DOAC · Hold 단독 메뉴',          group: 'calc',  tab: 'tab-clincalc', ccSub: 'sub-anticoag', fullLabel: '항응고·DOAC·Hold', defaultOn: false },
+    { key: 'c-bodywt',   ico: '⚖',  label: '체중·BMI',     desc: '이상체중(IBW) · 보정체중(AdjBW) · BMI 단독 메뉴', group: 'calc', tab: 'tab-clincalc', ccSub: 'sub-bodywt', fullLabel: '체중·BMI', defaultOn: false },
     { key: 'c-pbw',      ico: '🫁', label: 'PBW·Vent',     desc: 'PBW · 적정 Tidal Volume 단독 메뉴',         group: 'calc',  tab: 'tab-clincalc', ccSub: 'sub-pbw', fullLabel: 'PBW · Vent', defaultOn: false },
     { key: 'c-pfrox',    ico: '📈', label: 'P/F·ROX',      desc: 'P/F ratio · ROX Index 단독 메뉴',           group: 'calc',  tab: 'tab-clincalc', ccSub: 'sub-pfrox', fullLabel: 'P/F · ROX', defaultOn: false },
     { key: 'c-abga',     ico: '🧪', label: 'ABGA·AG',      desc: 'ABGA 산-염기 · Anion Gap 단독 메뉴',        group: 'calc',  tab: 'tab-clincalc', ccSub: 'sub-abga', fullLabel: 'ABGA · AG', defaultOn: false },
@@ -4712,6 +4812,7 @@ html[data-theme="dark"] .calc-modal-tab.active {
     const panes = {
       basic: $('calcBasicPane'),
       renal: $('calcRenalPane'),
+      bmi:   $('calcBmiPane'),
       pbw:   $('calcPbwPane'),
       gtt:   $('calcGttPane')
     };
@@ -4723,6 +4824,94 @@ html[data-theme="dark"] .calc-modal-tab.active {
       Object.keys(panes).forEach(k => { if (panes[k]) panes[k].style.display = (k === mode) ? 'block' : 'none'; });
     };
     tabBtns.forEach(b => b.addEventListener('click', () => switchTab(b.getAttribute('data-cmodal-tab'))));
+    // --- 체중·BMI (약물용 Devine·0.4 / 영양용 NST·0.25) ---
+    let modBmiMode = 'drug', modBmiSex = 'M', modBmiCopyText = '', modBmiTransferVal = null;
+    const updateModBmi = () => {
+      const ht = parseFloat(($('modBmiHt')?.value || '').trim());
+      const wt = parseFloat(($('modBmiWt')?.value || '').trim());
+      const ibwEl = $('modBmiIbwOut'), adjEl = $('modBmiAdjOut'), bmiEl = $('modBmiValOut'), pibwEl = $('modBmiPibwOut'), noteEl = $('modBmiNote');
+      if (!(ht > 0)) {
+        if (ibwEl) ibwEl.textContent = '- kg';
+        if (adjEl) adjEl.textContent = '- kg';
+        if (bmiEl) bmiEl.textContent = '-';
+        if (pibwEl) pibwEl.textContent = '-';
+        if (noteEl) noteEl.textContent = '신장(cm)을 입력하면 IBW가, 실제체중(kg)까지 입력하면 AdjBW·BMI·PIBW가 계산됩니다.';
+        modBmiCopyText = ''; modBmiTransferVal = null;
+        return;
+      }
+      const hm = ht / 100.0;
+      let ibw;
+      if (modBmiMode === 'nst') {
+        ibw = hm * hm * (modBmiSex === 'M' ? 22.0 : 21.0);
+      } else {
+        const inchOver5ft = (ht / 2.54) - 60.0;
+        ibw = (modBmiSex === 'M' ? 50.0 : 45.5) + 2.3 * inchOver5ft;
+        if (ibw < 0) ibw = 0;
+      }
+      if (ibwEl) ibwEl.textContent = ibw.toFixed(1) + ' kg';
+      const modeLabel = (modBmiMode === 'nst') ? '영양용 (NST · 0.25)' : '약물용 (Devine · 0.4)';
+      const sexLabel = (modBmiSex === 'M') ? '남성' : '여성';
+      if (!(wt > 0)) {
+        if (adjEl) adjEl.textContent = '- kg';
+        if (bmiEl) bmiEl.textContent = '-';
+        if (pibwEl) pibwEl.textContent = '-';
+        if (noteEl) noteEl.textContent = modeLabel + ' 기준 IBW 계산 완료 (실제체중 입력 시 AdjBW·BMI·PIBW 표시)';
+        modBmiCopyText = `[체중·BMI · ${modeLabel}] ${sexLabel}, ${ht}cm | IBW ${ibw.toFixed(1)}kg`;
+        modBmiTransferVal = Number(ibw.toFixed(1));
+        return;
+      }
+      const factor = (modBmiMode === 'nst') ? 0.25 : 0.4;
+      const adj = ibw + factor * (wt - ibw);
+      const bmi = wt / (hm * hm);
+      let bmiCat = '정상';
+      if (bmi < 18.5) bmiCat = '저체중';
+      else if (bmi < 23.0) bmiCat = '정상';
+      else if (bmi < 25.0) bmiCat = '과체중';
+      else if (bmi < 30.0) bmiCat = '1단계 비만';
+      else if (bmi < 35.0) bmiCat = '2단계 비만';
+      else bmiCat = '3단계 비만';
+      const pibw = ibw > 0 ? (wt / ibw) * 100.0 : 0;
+      if (adjEl) adjEl.textContent = adj.toFixed(1) + ' kg';
+      if (bmiEl) bmiEl.textContent = `${bmi.toFixed(1)} kg/m² (${bmiCat})`;
+      if (pibwEl) pibwEl.textContent = `${pibw.toFixed(1)}%`;
+      if (noteEl) {
+        noteEl.textContent = (modBmiMode === 'nst')
+          ? (pibw >= 120 ? 'PIBW ≥120% 비만: 경장영양(EN/TPN) 시 보정체중(AdjBW) 적용 권장' : 'PIBW <120%: 경장영양(EN/TPN) 시 실제체중(ABW) 기준 적용')
+          : (wt > ibw * 1.2 ? 'ABW > 120% IBW: 친수성 약물 용량 산정 시 보정체중(AdjBW) 고려' : '약물 용량 산정 기준 (Devine IBW · 0.4 보정)');
+      }
+      modBmiCopyText = `[체중·BMI · ${modeLabel}] ${sexLabel}, ${ht}cm, ABW ${wt}kg | IBW ${ibw.toFixed(1)}kg, AdjBW ${adj.toFixed(1)}kg, BMI ${bmi.toFixed(1)} (${bmiCat}), PIBW ${pibw.toFixed(1)}%`;
+      modBmiTransferVal = Number((wt > ibw * 1.2 ? adj : ibw).toFixed(1));
+    };
+    document.querySelectorAll('[data-mod-bmi-mode]').forEach(b => b.addEventListener('click', () => {
+      modBmiMode = b.getAttribute('data-mod-bmi-mode') || 'drug';
+      document.querySelectorAll('[data-mod-bmi-mode]').forEach(x => x.classList.toggle('active', x === b));
+      updateModBmi();
+    }));
+    document.querySelectorAll('[data-mod-bmi-sex]').forEach(b => b.addEventListener('click', () => {
+      modBmiSex = b.getAttribute('data-mod-bmi-sex') || 'M';
+      document.querySelectorAll('[data-mod-bmi-sex]').forEach(x => x.classList.toggle('active', x === b));
+      updateModBmi();
+    }));
+    ['modBmiHt', 'modBmiWt'].forEach(id => { const el = $(id); if (el) el.addEventListener('input', updateModBmi); });
+    $('btnModCopyBmi')?.addEventListener('click', () => {
+      if (!modBmiCopyText) { toast('신장을 먼저 입력해 주세요'); return; }
+      copyText(modBmiCopyText, '체중·BMI 결과 복사됨');
+    });
+    $('btnModBmiToBasic')?.addEventListener('click', () => {
+      if (modBmiTransferVal === null) { toast('계산 결과가 없습니다'); return; }
+      if ($('calcVal')) $('calcVal').textContent = String(modBmiTransferVal);
+      if ($('calcExpr')) $('calcExpr').textContent = '';
+      cAcc = modBmiTransferVal; cOp = ''; cReset = true;
+      switchTab('basic');
+      toast('일반 계산기로 전달됨');
+    });
+    $('btnModResetBmi')?.addEventListener('click', () => {
+      if ($('modBmiHt')) $('modBmiHt').value = '';
+      if ($('modBmiWt')) $('modBmiWt').value = '';
+      updateModBmi();
+    });
+    updateModBmi();
+
 
     let lastCrcl = null, lastEgfr = null;
     const updateModRenal = () => {
@@ -6853,7 +7042,7 @@ IV(Cotrim): ${Math.round(rLo).toLocaleString()}mg(${fmtAmp(rLo)}) ${freq}`);
   })();
 
   // Auto-Update Modal (Google Apps Script — URL 내장 및 시작 시 자동 확인)
-  const APP_VERSION = "1.7";
+  const APP_VERSION = "1.9";
   const EMBEDDED_UPD_URL = "https://script.google.com/macros/s/AKfycbwBmph7Ccko6qMBf8QvJFXZij9k-d3OLF9BdfdinWb6RCdxWAa7SaM77c5RNCR0xunUiQ/exec";
   const CACHE_HTML_KEY = "pa_mobile_cached_html";
   const CACHE_VER_KEY = "pa_mobile_cached_ver";
@@ -6917,8 +7106,8 @@ IV(Cotrim): ${Math.round(rLo).toLocaleString()}mg(${fmtAmp(rLo)}) ${freq}`);
   })();
 
   function initUpdater() {
-    if ($('hdrVerBadge')) $('hdrVerBadge').textContent = 'ver ' + APP_VERSION;
-    if ($('adminCurVerBadge')) $('adminCurVerBadge').textContent = '현재 ver ' + APP_VERSION;
+    if ($('hdrVerBadge')) { $('hdrVerBadge').textContent = ''; $('hdrVerBadge').style.display = 'none'; }
+    if ($('adminCurVerBadge')) { $('adminCurVerBadge').textContent = ''; $('adminCurVerBadge').style.display = 'none'; }
 
     if ($('btnCloseUpdDone')) $('btnCloseUpdDone').addEventListener('click', () => $('updDoneModal').classList.remove('open'));
     if ($('updDoneModal')) $('updDoneModal').addEventListener('click', e => { if (e.target === $('updDoneModal')) $('updDoneModal').classList.remove('open'); });
@@ -6928,11 +7117,11 @@ IV(Cotrim): ${Math.round(rLo).toLocaleString()}mg(${fmtAmp(rLo)}) ${freq}`);
         if ($('updDoneTitle')) $('updDoneTitle').textContent = '업데이트가 완료되었습니다';
         if ($('updDoneMsg')) {
           $('updDoneMsg').textContent =
-            `PA Assistant ver ${APP_VERSION} 적용이 완료되었습니다.` +
+            `PA Assistant 업데이트 적용이 완료되었습니다.` +
             (notesText ? `\n\n[변경 내용]\n${notesText}` : '');
         }
         if ($('updDoneModal')) $('updDoneModal').classList.add('open');
-        showToast(`✅ ver ${APP_VERSION} 업데이트가 완료되었습니다`);
+        showToast(`✅ 업데이트가 완료되었습니다`);
       } catch(e) {}
     }
 
@@ -7020,9 +7209,9 @@ IV(Cotrim): ${Math.round(rLo).toLocaleString()}mg(${fmtAmp(rLo)}) ${freq}`);
       const cmp = compareVersions(ver, APP_VERSION);
       const line = cmp > 0
         ? '→ 새 버전이 있습니다! 지금 업데이트할 수 있습니다.'
-        : (cmp === 0 ? '→ 현재 최신 버전을 사용 중입니다.' : `→ 현재 테스트/상위 버전(ver ${APP_VERSION})을 사용 중입니다.`);
+        : (cmp === 0 ? '→ 현재 최신 상태를 사용 중입니다.' : '→ 현재 테스트/상위 빌드를 사용 중입니다.');
       return (
-        `• 현재 버전: ver ${APP_VERSION}  /  서버 최신 버전: ver ${ver}\n` +
+        
         (data.notes ? `• 변경 내용: ${data.notes}\n` : '') +
         line
       );
@@ -7076,7 +7265,7 @@ IV(Cotrim): ${Math.round(rLo).toLocaleString()}mg(${fmtAmp(rLo)}) ${freq}`);
           if (st) st.textContent = summary;
           if ($('updStatus')) $('updStatus').textContent = summary;
           const ver = data.version || APP_VERSION;
-          showToast(compareVersions(ver, APP_VERSION) > 0 ? `새 버전(ver ${ver})이 있습니다` : `현재 최신 버전(ver ${APP_VERSION})입니다`);
+          showToast(compareVersions(ver, APP_VERSION) > 0 ? '새 업데이트가 있습니다' : '현재 최신 상태입니다');
         } catch(err) {
           if (st) st.textContent = '버전 확인 실패: ' + err.message + '\n(인터넷 연결 상태를 확인해 주세요)';
         } finally {
@@ -10790,5 +10979,141 @@ IV(Cotrim): ${Math.round(rLo).toLocaleString()}mg(${fmtAmp(rLo)}) ${freq}`);
     } catch (e) {}
   })();
 </script>
+
+<script>
+(function initBodyWtBmiCalc() {
+  var bwMode = 'drug'; // 'drug' (Devine 0.4) | 'nst' (BMI 22/21, 0.25)
+  var bwSex = 'M';
+  var lastCopy = '';
+
+  function byId(id) { return document.getElementById(id); }
+  function parsePos(el) {
+    if (!el) return NaN;
+    var s = String(el.value || '').replace(/,/g, '').trim();
+    if (!s) return NaN;
+    var v = parseFloat(s);
+    return (isFinite(v) && v > 0) ? v : NaN;
+  }
+  function classifyBmi(bmi) {
+    if (bmi < 18.5) return '저체중';
+    if (bmi < 23.0) return '정상';
+    if (bmi < 25.0) return '비만 전단계(과체중)';
+    if (bmi < 30.0) return '1단계 비만';
+    if (bmi < 35.0) return '2단계 비만';
+    return '3단계 고도비만';
+  }
+  function update() {
+    var ht = parsePos(byId('bwCalcHt'));
+    var abw = parsePos(byId('bwCalcAbw'));
+    var badge = byId('bwCalcBadge');
+    var hint = byId('bwCalcFormulaHint');
+    var ibwEl = byId('bwCalcIbwVal');
+    var adjEl = byId('bwCalcAdjVal');
+    var bmiEl = byId('bwCalcBmiVal');
+    var bmiCatEl = byId('bwCalcBmiCat');
+    var pibwEl = byId('bwCalcPibwVal');
+    var pibwNoteEl = byId('bwCalcPibwNote');
+    var noteEl = byId('bwCalcNote');
+    if (!ibwEl) return;
+
+    var isNst = (bwMode === 'nst');
+    if (badge) badge.textContent = isNst ? '영양용 · 병원 NST (0.25)' : '약물용 · Devine (0.4)';
+    if (hint) {
+      hint.textContent = isNst
+        ? '영양용(병원 NST): 남 m²×22 / 여 m²×21 · AdjBW = IBW + 0.25×(ABW−IBW)'
+        : '약물용(Devine): 남 50+0.91×(cm−152.4) / 여 45.5+0.91×(cm−152.4) · AdjBW = IBW + 0.4×(ABW−IBW)';
+    }
+
+    if (!isFinite(ht) || ht < 100 || ht > 250) {
+      ibwEl.textContent = '- kg';
+      adjEl.textContent = '- kg';
+      bmiEl.textContent = '-';
+      bmiCatEl.textContent = '신장·체중 입력';
+      pibwEl.textContent = '-';
+      pibwNoteEl.textContent = 'ABW / IBW × 100';
+      noteEl.textContent = '신장(100–250 cm)을 입력하면 이상체중(IBW)이 자동 계산됩니다.';
+      lastCopy = '';
+      return;
+    }
+
+    var hm = ht / 100.0;
+    var ibw = isNst
+      ? (hm * hm * (bwSex === 'M' ? 22.0 : 21.0))
+      : ((bwSex === 'M' ? 50.0 : 45.5) + 0.91 * (ht - 152.4));
+    if (ibw < 10) ibw = 10;
+
+    ibwEl.textContent = ibw.toFixed(1) + ' kg';
+    if (!isFinite(abw) || abw < 10 || abw > 400) {
+      adjEl.textContent = '- kg';
+      bmiEl.textContent = '-';
+      bmiCatEl.textContent = '실제체중 입력';
+      pibwEl.textContent = '-';
+      pibwNoteEl.textContent = 'ABW / IBW × 100';
+      noteEl.textContent = '실제체중(kg)을 입력하면 보정체중(AdjBW) · BMI · PIBW가 자동 계산됩니다.';
+      lastCopy = '[' + (isNst ? '영양용 NST' : '약물용 Devine') + '] ' + (bwSex === 'M' ? '남성' : '여성') + ' ' + ht.toFixed(1) + 'cm | IBW ' + ibw.toFixed(1) + 'kg';
+      return;
+    }
+
+    var factor = isNst ? 0.25 : 0.4;
+    var adj = (abw > ibw) ? (ibw + factor * (abw - ibw)) : abw;
+    var bmi = abw / (hm * hm);
+    var pibw = (abw / ibw) * 100.0;
+    var cat = classifyBmi(bmi);
+
+    adjEl.textContent = adj.toFixed(1) + ' kg';
+    bmiEl.textContent = bmi.toFixed(1) + ' kg/m²';
+    bmiCatEl.textContent = cat;
+    pibwEl.textContent = pibw.toFixed(1) + '%';
+    pibwNoteEl.textContent = pibw >= 120.0 ? '≥120% · 보정체중 권장' : (abw > ibw ? '초과체중 ' + (isNst ? '25%' : '40%') + ' 보정' : '실제체중 이하 (ABW 적용)');
+    noteEl.textContent = (abw > ibw)
+      ? (isNst ? '영양용(NST): 초과체중 25% 보정 적용됨' : '약물용(Devine): 초과체중 40% 보정 적용됨')
+      : '실제체중이 이상체중 이하이므로 보정체중은 실제체중(ABW)을 사용합니다.';
+
+    lastCopy = '[' + (isNst ? '영양용 NST' : '약물용 Devine') + '] ' + (bwSex === 'M' ? '남성' : '여성') +
+      ' ' + ht.toFixed(1) + 'cm / ' + abw.toFixed(1) + 'kg | IBW ' + ibw.toFixed(1) +
+      'kg | AdjBW ' + adj.toFixed(1) + 'kg | BMI ' + bmi.toFixed(1) + ' (' + cat + ') | PIBW ' + pibw.toFixed(1) + '%';
+  }
+
+  document.querySelectorAll('[data-bw-mode]').forEach(function(btn) {
+    btn.addEventListener('click', function() {
+      bwMode = btn.getAttribute('data-bw-mode') || 'drug';
+      document.querySelectorAll('[data-bw-mode]').forEach(function(b) { b.classList.toggle('active', b === btn); });
+      update();
+    });
+  });
+  document.querySelectorAll('[data-bw-sex]').forEach(function(btn) {
+    btn.addEventListener('click', function() {
+      bwSex = btn.getAttribute('data-bw-sex') || 'M';
+      document.querySelectorAll('[data-bw-sex]').forEach(function(b) { b.classList.toggle('active', b === btn); });
+      update();
+    });
+  });
+  ['bwCalcHt', 'bwCalcAbw'].forEach(function(id) {
+    var el = byId(id);
+    if (el) el.addEventListener('input', update);
+  });
+  var copyBtn = byId('btnBwCalcCopy');
+  if (copyBtn) {
+    copyBtn.addEventListener('click', function() {
+      if (!lastCopy) return;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(lastCopy).then(function() {
+          if (typeof showToast === 'function') showToast('체중·BMI 결과가 복사되었습니다');
+        }).catch(function() {});
+      }
+    });
+  }
+  var clrBtn = byId('btnBwCalcClear');
+  if (clrBtn) {
+    clrBtn.addEventListener('click', function() {
+      if (byId('bwCalcHt')) byId('bwCalcHt').value = '';
+      if (byId('bwCalcAbw')) byId('bwCalcAbw').value = '';
+      update();
+    });
+  }
+  update();
+})();
+</script>
+
 </body>
 </html>
