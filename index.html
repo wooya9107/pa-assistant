@@ -2845,7 +2845,7 @@ html[data-theme="dark"] .calc-modal-tab.active {
           <div style="display:flex;gap:5px;margin-bottom:8px;">
             <div class="field" style="flex:1;min-width:0;"><label style="font-size:10.5px;">Total Ca (mg/dL)</label><input type="text" id="mCcaTotal" inputmode="decimal" value="" placeholder="예: 7.4" style="padding:7px 4px;font-size:14.5px;font-weight:700;text-align:center;"></div>
             <div class="field" style="flex:1;min-width:0;"><label style="font-size:10.5px;">Albumin (g/dL)</label><input type="text" id="mCcaAlb" inputmode="decimal" value="" placeholder="예: 2.2" style="padding:7px 4px;font-size:14.5px;font-weight:700;text-align:center;"></div>
-            <div class="field" style="flex:1.1;min-width:0;"><label style="font-size:10.5px;color:var(--teal-dark);">Ionized Ca (mmol/L)</label><input type="text" id="mCcaIon" inputmode="decimal" value="" placeholder="예: 1.15" style="padding:7px 4px;font-size:14.5px;font-weight:700;text-align:center;border-color:var(--teal);"></div>
+            <div class="field" style="flex:1.1;min-width:0;"><label style="font-size:10.5px;color:var(--teal-dark);">Ionized Ca (mg/dL)</label><input type="text" id="mCcaIon" inputmode="decimal" value="" placeholder="예: 4.60" style="padding:7px 4px;font-size:14.5px;font-weight:700;text-align:center;border-color:var(--teal);"></div>
           </div>
           <div style="font-size:10.8px;color:var(--muted);margin-bottom:6px;line-height:1.4;">※ Total Ca+Albumin 또는 Ionized Ca 단독/동시 입력 가능 · ABGA/VBG상 산염기 이상(pH &lt;7.35 또는 &gt;7.45)·저알부민·중환자·대량수혈 시 혈액가스에서 직접 측정한 <b>Ionized Ca</b>를 우선 판정합니다.</div>
           <div id="mCcaOut" style="font-size:12.5px;background:var(--t-primary-soft);border:1px solid var(--t-border-strong);border-radius:7px;padding:9px;line-height:1.5;"></div>
@@ -9229,7 +9229,7 @@ IV(Cotrim): ${Math.round(rLo).toLocaleString()}mg(${fmtAmp(rLo)}) ${freq}`);
       { id: 'mFwdTgt',   title: '목표 Na', unit: 'mEq/L', allowDot: true },
       { id: 'mCcaTotal', title: 'Total Ca (mg/dL)', unit: 'mg/dL', allowDot: true },
       { id: 'mCcaAlb',   title: 'Albumin (g/dL)', unit: 'g/dL', allowDot: true },
-      { id: 'mCcaIon',   title: 'Ionized Ca (mmol/L)', unit: 'mmol/L', allowDot: true },
+      { id: 'mCcaIon',   title: 'Ionized Ca (mg/dL)', unit: 'mg/dL', allowDot: true },
       { id: 'icuRefKg',  title: '적용 체중 (kg)', unit: 'kg', allowDot: true },
       { id: 'icuObeseHt', title: '신장 (cm)', unit: 'cm', allowDot: true }
     ];
@@ -10318,7 +10318,7 @@ IV(Cotrim): ${Math.round(rLo).toLocaleString()}mg(${fmtAmp(rLo)}) ${freq}`);
       const hasCorr = !isNaN(ca) && !isNaN(alb) && ca > 0 && alb > 0;
       const hasIon = !isNaN(ion) && ion > 0;
       if (!hasCorr && !hasIon) {
-        $('mCcaOut').textContent = 'Total Ca + Albumin 또는 Ionized Ca (mmol/L)를 입력해 주세요.';
+        $('mCcaOut').textContent = 'Total Ca + Albumin 또는 Ionized Ca (mg/dL)를 입력해 주세요.';
         return;
       }
       const parts = [];
@@ -10328,19 +10328,19 @@ IV(Cotrim): ${Math.round(rLo).toLocaleString()}mg(${fmtAmp(rLo)}) ${freq}`);
         parts.push(`<b style="font-size:14.5px;color:${(c<8.5||c>10.5)?'#B91C1C':'var(--navy)'};">Corrected Ca = ${c.toFixed(2)} mg/dL (${g})</b>`);
       }
       if (hasIon) {
-        const iMg = ion * 4.0;
-        const estTot = ion * 8.0;
-        let ig = '정상 (1.12–1.32)', ic = '#0F766E';
-        if (ion < 0.90) { ig = '⚠ 중증 저칼슘 (<0.90 · 즉시 보충!)'; ic = '#B91C1C'; }
-        else if (ion < 1.12) { ig = '저칼슘혈증 (<1.12)'; ic = '#C2410C'; }
-        else if (ion > 1.32) { ig = '고칼슘혈증 (>1.32)'; ic = '#B91C1C'; }
-        parts.push(`<b style="font-size:14.5px;color:${ic};">Ionized Ca = ${ion.toFixed(2)} mmol/L (${iMg.toFixed(2)} mg/dL · ${ig})</b>`);
+        const iMmol = ion / 4.0;
+        const estTot = ion * 2.0;
+        let ig = '정상 (4.48–5.28)', ic = '#0F766E';
+        if (ion < 3.60) { ig = '⚠ 중증 저칼슘 (<3.60 · 즉시 보충!)'; ic = '#B91C1C'; }
+        else if (ion < 4.48) { ig = '저칼슘혈증 (<4.48)'; ic = '#C2410C'; }
+        else if (ion > 5.28) { ig = '고칼슘혈증 (>5.28)'; ic = '#B91C1C'; }
+        parts.push(`<b style="font-size:14.5px;color:${ic};">Ionized Ca = ${ion.toFixed(2)} mg/dL (${iMmol.toFixed(2)} mmol/L · ${ig})</b>`);
         if (!hasCorr) {
           parts.push(`<span style="color:var(--teal-dark);font-weight:700;">• 참고 환산 (알부민·pH 정상 가정 시 추정 Corrected/Total Ca ≈ ${estTot.toFixed(1)} mg/dL)</span>`);
         }
       }
-      parts.push(`<span style="color:var(--muted);">• 중환자·저알부민·산-염기 이상에서는 Corrected Ca보다 <b>Ionized Ca(정상 1.12–1.32 mmol/L)</b>를 우선 판단</span>`);
-      parts.push(`• 증상 저칼슘 / QTc 연장 / iCa &lt;0.90: Ca gluconate 10% 1–2g + 5DW 50mL IV over 10–20분 (Mg 확인)`);
+      parts.push(`<span style="color:var(--muted);">• 중환자·저알부민·산-염기 이상에서는 Corrected Ca보다 <b>Ionized Ca(정상 4.48–5.28 mg/dL · 1.12–1.32 mmol/L)</b>를 우선 판단</span>`);
+      parts.push(`• 증상 저칼슘 / QTc 연장 / iCa &lt;3.60 mg/dL (&lt;0.90 mmol/L): Ca gluconate 10% 1–2g + 5DW 50mL IV over 10–20분 (Mg 확인)`);
       $('mCcaOut').innerHTML = parts.join('<br>');
     }
     ['mCnaMeas','mCnaGlu'].forEach(id => { if ($(id)) $(id).addEventListener('input', updateMCna); });
