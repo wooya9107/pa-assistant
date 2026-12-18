@@ -7439,6 +7439,7 @@ IV(Cotrim): ${Math.round(rLo).toLocaleString()}mg(${fmtAmp(rLo)}) ${freq}`);
   // Dynamic PWA Web App Manifest with embedded 192x192 PNG icon for crisp Android/iOS Home Screen shortcut
   (function initPwaManifest() {
     try {
+      if (location.protocol === "https:" || location.protocol === "http:") return;
       const iconHref = document.querySelector('link[rel="icon"]').getAttribute('href');
       const setManifestWithIcons = (iconsArr) => {
         const manifest = {
